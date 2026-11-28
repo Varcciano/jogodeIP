@@ -12,7 +12,7 @@ from player import Player
 from levels import Level1
 from menu import MenuPrincipal
 from colecionaveis import Sucata
-from hud import HUD
+from hud import HUD, TextoFlutuante
 # ===================================================
 
 pg.init()  # inicializa a biblioteca pygame.
@@ -49,6 +49,7 @@ sucata_total = 0
 
 hud = HUD()  # cria o objeto HUD (a fonte é criada aqui dentro, uma vez só)
 
+lista_textos = []  # lista dos textos flutuantes que estão na tela agora
 
 # sequencia lógica da run do jogo: eventos -> atualização das lógicas -> desenhamento -> disposição do que foi desenhado.
 while True:
@@ -126,6 +127,13 @@ while True:
                 sucata.coletar()  # diz que a sucata foi coletada
                 sucata_total += sucata.valor  # soma o valor da sucata ao contador
 
+                # Cria o texto "+1" em cima do lugar onde a sucata estava.
+                #  - sucata.rect.centerx -> meio do item na horizontal
+                #  - sucata.rect.top - 8 -> um pouco acima do item
+                lista_textos.append(TextoFlutuante(
+                    sucata.rect.centerx, sucata.rect.top - 8,
+                    sucata.mensagem, sucata.cor, hud.fonte))
+
         # lista nova das sucatas que ainda não foram coletadas
         nova_lista_sucatas = []
         for sucata in lista_sucatas:
@@ -133,18 +141,34 @@ while True:
                 nova_lista_sucatas.append(sucata)
         lista_sucatas = nova_lista_sucatas
 
+        # --- TEXTOS FLUTUANTES ---
+        for texto in lista_textos:
+            texto.update(dt)
+
+        nova_lista_textos_flut = []
+        for texto in lista_textos:
+            if not texto.acabou:
+                nova_lista_textos_flut.append(texto)
+        lista_textos = nova_lista_textos_flut
+
     # --- DESENHO ---
     canvas.fill(COR_FUNDO)  # desenha essa cor base para toda a tela
 
     if estado == "menu":
         menu.draw(canvas)
+    
     elif estado == "jogando":
         levels.draw(canvas)  # criação do level na tela
+        
         for sucata in lista_sucatas:  # desenha cada sucata que ainda não foi coletada
             sucata.draw(canvas)
         player.draw(canvas)  # criação do player na tela
+        
+        for texto in lista_textos:
+            texto.draw(canvas)
         # HUD por último = fica por cima de tudo
         hud.draw(canvas, sucata_total)
+    
     elif estado == "pausa":
         menu_pausa.draw(canvas)
     pg.display.flip()  # dispõe na tela o que foi desenhado.
