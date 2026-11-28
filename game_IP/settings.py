@@ -11,6 +11,15 @@ ALTURA = 270
 FPS = 60
 #
 
+# Mapa / salas
+LARGURA_SALA_LATERAL = LARGURA * 3  # salas de teste com 3 telas de largura
+ALTURA_CHAO = 20  # espessura do chão das salas
+# distância (px) da borda onde o player aparece ao entrar numa sala
+MARGEM_ENTRADA = 16
+ESPESSURA_PAREDE = 16  # espessura das paredes e tetos das salas
+ALTURA_PORTA = 60  # altura da passagem nas paredes laterais com saída
+#
+
 # Cor do player e da tela de fundo.
 COR_FUNDO = (20, 25, 35)
 COR_PLAYER = (0, 200, 255)
