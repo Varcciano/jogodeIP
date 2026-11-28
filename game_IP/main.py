@@ -42,6 +42,7 @@ salas = {
     "direita_cima": SalaDireitaCima(),
     "direita_baixo": SalaDireitaBaixo(),
 }
+minimapa = Minimapa(salas)
 # lado por onde o player entra na sala nova, dado o lado por onde saiu da antiga
 # (saiu pela esquerda -> entra pela direita; subiu pelo teto -> entra pelo chão)
 LADO_OPOSTO = {"esquerda": "direita", "direita": "esquerda",
@@ -230,6 +231,9 @@ while True:
         canvas.blit(mundo, (-camera_x, -camera_y))
         # HUD por último, direto no canvas = fica fixo na tela, por cima de tudo
         hud.draw(canvas, sucata_total)
+        # minimapa no canto superior direito; segurando Tab ele expande.
+        mapa_expandido = pg.key.get_pressed()[pg.K_TAB]
+        minimapa.draw(canvas, sala_atual, player.rect, mapa_expandido)
 
     elif estado == "pausa":
         menu_pausa.draw(canvas)
