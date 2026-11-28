@@ -16,6 +16,7 @@ class Inimigo:
 
         self.direcao = 1 #sentido horizontal do movimento para a direita
         self.no_chao = False #começa como false pois inimigo pode nascer no ar
+        self.largura_mapa = LARGURA #largura da sala onde o inimigo está (a sala atualiza esse valor)
 
         #variáveis mortas, nesse prototipo inicial. Serão usadas futuramente:
         self.estado = 'patrulha' #estado que o inimigo se encontra, definido por uma string
@@ -32,14 +33,13 @@ class Inimigo:
         self.pos.x += self.vel.x * dt
         self.rect.x = round(self.pos.x)
 
-#------------------esse bloco vai criar uma parede invisivel caso a camêra vá seguindo o jogador (scrolling pelo mapa)-----------------------
-        #remover caso o mapa tenha scrolling
+#------------------limites laterais da sala (não da tela), para funcionar com o scrolling da câmera------------------------------------------
         #definição de limites laterais para o inimigo
-        if self.rect.left <= 0: #verificar se inimigo ultrapassou a extremidade esquerda da tela
+        if self.rect.left <= 0: #verificar se inimigo ultrapassou a extremidade esquerda da sala
             self.rect.left = 0 #empurra o inimigo para dentro do limite
             bateu_parede = True #sinaliza que inimigo bateu no limite
-        elif self.rect.right >= LARGURA: #mesma coisa só que para a direita, usando a largura importada
-            self.rect.right = LARGURA #inimigo dentro do limite
+        elif self.rect.right >= self.largura_mapa: #mesma coisa só que para a direita, usando a largura da sala
+            self.rect.right = self.largura_mapa #inimigo dentro do limite
             bateu_parede = True #sinaliza que inimigo bateu no limite
 #--------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -9,7 +9,8 @@ import pygame as pg
 import sys
 from settings import LARGURA, ALTURA, FPS, COR_FUNDO
 from player import Player
-from levels import Level1
+from levels import (Level1, SalaEsquerda, SalaDireita, SalaEsquerdaCima,
+                    SalaEsquerdaBaixo, SalaDireitaCima, SalaDireitaBaixo)
 from menu import MenuPrincipal
 from colecionaveis import Sucata
 from hud import HUD
@@ -26,7 +27,28 @@ tela_cheia = False
 relogio = pg.time.Clock()  # relogio pra contar o tempo
 pausado = False  # utilizado para freezar o jogo quando for minizado, pra n ficar rodando em segunda instância
 
-levels = Level1()  # cria um objeto da classe Level1 da pasta de levels.py.
+# todas as salas do mapa, criadas uma vez só (assim cada sala guarda o seu estado,
+# ex: inimigos derrotados continuam derrotados ao voltar).
+salas = {
+    "inicial": Level1(),
+    "esquerda": SalaEsquerda(),
+    "direita": SalaDireita(),
+    "esquerda_cima": SalaEsquerdaCima(),
+    "esquerda_baixo": SalaEsquerdaBaixo(),
+    "direita_cima": SalaDireitaCima(),
+    "direita_baixo": SalaDireitaBaixo(),
+}
+# lado por onde o player entra na sala nova, dado o lado por onde saiu da antiga
+# (saiu pela esquerda -> entra pela direita; subiu pelo teto -> entra pelo chão)
+LADO_OPOSTO = {"esquerda": "direita", "direita": "esquerda",
+               "cima": "baixo", "baixo": "cima"}
+sala_atual = "inicial"
+levels = salas[sala_atual]  # sala onde o player está agora
+# superfície do tamanho da sala: o mundo é desenhado aqui e depois a câmera
+# recorta o pedaço visível para o canvas.
+mundo = pg.Surface((levels.largura, levels.altura))
+camera_x = 0  # posição da câmera dentro da sala (canto superior esquerdo da tela)
+camera_y = 0
 # cria um objeto da classe Player da pasta de player.py.
 player = Player(50, 150)
 menu = MenuPrincipal("Vetor Zero", ["Jogar", "Sair"])  # cria o menu
@@ -42,6 +64,9 @@ lista_sucatas = [
     Sucata(390, 145),   # em cima da plataforma 5
     Sucata(300, 238),   # no chão
 ]
+# sucatas de cada sala (por enquanto só a sala inicial tem sucata)
+sucatas_por_sala = {nome: [] for nome in salas}
+sucatas_por_sala["inicial"] = lista_sucatas
 
 # Contador de sucata que o jogador já pegou. Começa em 0.
 # (Por enquanto coloquei aqui no main.py pra não mexer no player.py no momento.)
@@ -106,7 +131,22 @@ while True:
 
     # so atualiza os eventos do jogo enquanto o jogador estiver jogando de fato.
     if not pausado and estado == "jogando":
-        player.update(dt, levels.solidos, levels.plataformas)
+        limite_esq, limite_dir = levels.limites_x()
+        player.update(dt, levels.solidos, levels.plataformas,
+                      limite_esq, limite_dir, levels.altura)
+
+        # --- TRANSIÇÃO ENTRE SALAS ---
+        lado = levels.saida_cruzada(player.rect)
+        if lado is not None:
+            sala_atual = levels.saidas[lado]
+            levels = salas[sala_atual]
+            lista_sucatas = sucatas_por_sala[sala_atual]
+            mundo = pg.Surface((levels.largura, levels.altura))
+            lado_entrada = LADO_OPOSTO[lado]
+            x, y = levels.posicao_entrada(
+                lado_entrada, player.rect.width, player.rect.height)
+            player.spawn.update(x, y)  # respawn passa a ser a entrada da sala
+            player.respawn()  # coloca o player na entrada, parado
 
     # --- ATUALIZAÇÃO (só roda enquanto está jogando) ---
     if estado == "jogando":
@@ -132,6 +172,14 @@ while True:
             if not sucata.coletado:
                 nova_lista_sucatas.append(sucata)
         lista_sucatas = nova_lista_sucatas
+        sucatas_por_sala[sala_atual] = lista_sucatas
+
+        # --- CÂMERA ---
+        # centraliza no player e para nas bordas da sala (sem mostrar fora do mapa)
+        camera_x = player.rect.centerx - LARGURA // 2
+        camera_x = max(0, min(camera_x, levels.largura - LARGURA))
+        camera_y = player.rect.centery - ALTURA // 2
+        camera_y = max(0, min(camera_y, levels.altura - ALTURA))
 
     # --- DESENHO ---
     canvas.fill(COR_FUNDO)  # desenha essa cor base para toda a tela
@@ -139,11 +187,15 @@ while True:
     if estado == "menu":
         menu.draw(canvas)
     elif estado == "jogando":
-        levels.draw(canvas)  # criação do level na tela
+        # tudo do mundo é desenhado na superfície da sala, em coordenadas da sala
+        mundo.fill(COR_FUNDO)
+        levels.draw(mundo)  # criação do level na tela
         for sucata in lista_sucatas:  # desenha cada sucata que ainda não foi coletada
-            sucata.draw(canvas)
-        player.draw(canvas)  # criação do player na tela
-        # HUD por último = fica por cima de tudo
+            sucata.draw(mundo)
+        player.draw(mundo)  # criação do player na tela
+        # a câmera recorta o pedaço visível da sala e cola no canvas
+        canvas.blit(mundo, (-camera_x, -camera_y))
+        # HUD por último, direto no canvas = fica fixo na tela, por cima de tudo
         hud.draw(canvas, sucata_total)
     elif estado == "pausa":
         menu_pausa.draw(canvas)
