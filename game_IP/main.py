@@ -14,6 +14,7 @@ from levels import (Level1, SalaEsquerda, SalaDireita, SalaEsquerdaCima,
 from menu import MenuPrincipal
 from colecionaveis import Sucata
 from hud import HUD
+from minimapa import Minimapa
 # ===================================================
 
 pg.init()  # inicializa a biblioteca pygame.
@@ -73,6 +74,8 @@ sucatas_por_sala["inicial"] = lista_sucatas
 sucata_total = 0
 
 hud = HUD()  # cria o objeto HUD (a fonte é criada aqui dentro, uma vez só)
+# minimapa montado a partir das salas (posições, plataformas e saídas reais)
+minimapa = Minimapa(salas)
 
 
 # sequencia lógica da run do jogo: eventos -> atualização das lógicas -> desenhamento -> disposição do que foi desenhado.
@@ -195,6 +198,10 @@ while True:
         player.draw(mundo)  # criação do player na tela
         # a câmera recorta o pedaço visível da sala e cola no canvas
         canvas.blit(mundo, (-camera_x, -camera_y))
+        # minimapa no canto superior direito; segurando Tab ele expande.
+        # só muda o desenho: o jogo continua rodando e respondendo aos controles.
+        mapa_expandido = pg.key.get_pressed()[pg.K_TAB]
+        minimapa.draw(canvas, sala_atual, player.rect, mapa_expandido)
         # HUD por último, direto no canvas = fica fixo na tela, por cima de tudo
         hud.draw(canvas, sucata_total)
     elif estado == "pausa":

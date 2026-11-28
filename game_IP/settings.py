@@ -48,6 +48,19 @@ COR_HUD_TEXTO = (220, 235, 245)  # cor do texto (branco azulado)
 TAM_FONTE_HUD = 18
 MARGEM_HUD = 6                   # distância (px) entre o HUD e a borda da tela
 
+# Minimapa (canto superior direito; segurar Tab expande)
+MINIMAPA_LARGURA = 84   # tamanho (px) da caixa compacta
+MINIMAPA_ALTURA = 48
+MINIMAPA_ESCALA = 1 / 30  # 1 px do minimapa compacto = 30 px da sala
+COR_MINIMAPA_FUNDO = (10, 12, 18)
+COR_MINIMAPA_BORDA = (150, 160, 180)
+COR_MINIMAPA_SALA = (45, 55, 75)
+COR_MINIMAPA_SALA_ATUAL = (240, 240, 255)  # contorno da sala atual
+COR_MINIMAPA_SOLIDO = (90, 110, 140)
+COR_MINIMAPA_PLATAFORMA = (150, 190, 215)
+COR_MINIMAPA_PASSAGEM = (80, 220, 120)  # verde: portas, aberturas e buracos
+COR_MINIMAPA_PLAYER = (255, 30, 30)     # ponto vermelho do player
+
 # Inimigos (valores base)
 COR_INIMIGO = (220, 60, 60)  # inimigo de cor vermelha
 VEL_INIMIGO = 65  # velocidade do inimigo
