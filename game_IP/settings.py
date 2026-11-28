@@ -56,6 +56,18 @@ VEL_TEXTO = 40      # quão rápido ele sobe (px por segundo)
 
 # Mensagens que aparecem ao coletar itens (o "+valor" é colocado na frente pelo código)
 MSG_SUCATA = "Sucata coletada"
+# Minimapa (canto superior direito; segurar Tab expande)
+MINIMAPA_LARGURA = 84   # tamanho (px) da caixa compacta
+MINIMAPA_ALTURA = 48
+MINIMAPA_ESCALA = 1 / 30  # 1 px do minimapa compacto = 30 px da sala
+COR_MINIMAPA_FUNDO = (10, 12, 18)
+COR_MINIMAPA_BORDA = (150, 160, 180)
+COR_MINIMAPA_SALA = (45, 55, 75)
+COR_MINIMAPA_SALA_ATUAL = (240, 240, 255)  # contorno da sala atual
+COR_MINIMAPA_SOLIDO = (90, 110, 140)
+COR_MINIMAPA_PLATAFORMA = (150, 190, 215)
+COR_MINIMAPA_PASSAGEM = (80, 220, 120)  # verde: portas, aberturas e buracos
+COR_MINIMAPA_PLAYER = (255, 30, 30)     # ponto vermelho do player
 
 # Inimigos (valores base)
 COR_INIMIGO = (220, 60, 60)  # inimigo de cor vermelha

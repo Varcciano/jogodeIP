@@ -14,6 +14,10 @@ from levels import (Level1, SalaEsquerda, SalaDireita, SalaEsquerdaCima,
 from menu import MenuPrincipal
 from colecionaveis import Sucata
 from hud import HUD, TextoFlutuante
+
+from hud import HUD
+from minimapa import Minimapa
+
 # ===================================================
 
 pg.init()  # inicializa a biblioteca pygame.
@@ -237,4 +241,3 @@ while True:
     janela.fill((0, 0, 0))   # faixas pretas se sobrar espaço
     janela.blit(pg.transform.scale(canvas, (w, h)),
                 ((jw - w) // 2, (jh - h) // 2))
-    pg.display.flip()
