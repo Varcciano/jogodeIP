@@ -77,6 +77,7 @@ hud = HUD()  # cria o objeto HUD (a fonte é criada aqui dentro, uma vez só)
 # minimapa montado a partir das salas (posições, plataformas e saídas reais)
 minimapa = Minimapa(salas)
 
+lista_textos = []  # lista dos textos flutuantes que estão na tela agora
 
 # sequencia lógica da run do jogo: eventos -> atualização das lógicas -> desenhamento -> disposição do que foi desenhado.
 while True:
@@ -169,6 +170,13 @@ while True:
                 sucata.coletar()  # diz que a sucata foi coletada
                 sucata_total += sucata.valor  # soma o valor da sucata ao contador
 
+                # Cria o texto "+1" em cima do lugar onde a sucata estava.
+                #  - sucata.rect.centerx -> meio do item na horizontal
+                #  - sucata.rect.top - 8 -> um pouco acima do item
+                lista_textos.append(TextoFlutuante(
+                    sucata.rect.centerx, sucata.rect.top - 8,
+                    sucata.mensagem, sucata.cor, hud.fonte))
+
         # lista nova das sucatas que ainda não foram coletadas
         nova_lista_sucatas = []
         for sucata in lista_sucatas:
@@ -184,11 +192,22 @@ while True:
         camera_y = player.rect.centery - ALTURA // 2
         camera_y = max(0, min(camera_y, levels.altura - ALTURA))
 
+        # --- TEXTOS FLUTUANTES ---
+        for texto in lista_textos:
+            texto.update(dt)
+
+        nova_lista_textos_flut = []
+        for texto in lista_textos:
+            if not texto.acabou:
+                nova_lista_textos_flut.append(texto)
+        lista_textos = nova_lista_textos_flut
+
     # --- DESENHO ---
     canvas.fill(COR_FUNDO)  # desenha essa cor base para toda a tela
 
     if estado == "menu":
         menu.draw(canvas)
+    
     elif estado == "jogando":
         # tudo do mundo é desenhado na superfície da sala, em coordenadas da sala
         mundo.fill(COR_FUNDO)
@@ -204,6 +223,7 @@ while True:
         minimapa.draw(canvas, sala_atual, player.rect, mapa_expandido)
         # HUD por último, direto no canvas = fica fixo na tela, por cima de tudo
         hud.draw(canvas, sucata_total)
+    
     elif estado == "pausa":
         menu_pausa.draw(canvas)
     pg.display.flip()  # dispõe na tela o que foi desenhado.
