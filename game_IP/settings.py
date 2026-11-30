@@ -11,6 +11,14 @@ ALTURA = 270
 FPS = 60
 #
 
+# Mapa / salas
+LARGURA_SALA_LATERAL = LARGURA * 3  # salas de teste com 3 telas de largura
+ALTURA_CHAO = 20  # espessura do chão das salas
+MARGEM_ENTRADA = 16  # distância (px) da borda onde o player aparece ao entrar numa sala
+ESPESSURA_PAREDE = 16  # espessura das paredes e tetos das salas
+ALTURA_PORTA = 60  # altura da passagem nas paredes laterais com saída
+#
+
 # Cor do player e da tela de fundo.
 COR_FUNDO = (20, 25, 35)
 COR_PLAYER = (0, 200, 255)
@@ -39,6 +47,19 @@ COR_HUD_TEXTO = (220, 235, 245)  # cor do texto (branco azulado)
 # tamanho da letra (o canvas é pequeno: 480x270)
 TAM_FONTE_HUD = 18
 MARGEM_HUD = 6                   # distância (px) entre o HUD e a borda da tela
+
+# Minimapa (canto superior direito; segurar Tab expande)
+MINIMAPA_LARGURA = 84   # tamanho (px) da caixa compacta
+MINIMAPA_ALTURA = 48
+MINIMAPA_ESCALA = 1 / 30  # 1 px do minimapa compacto = 30 px da sala
+COR_MINIMAPA_FUNDO = (10, 12, 18)
+COR_MINIMAPA_BORDA = (150, 160, 180)
+COR_MINIMAPA_SALA = (45, 55, 75)
+COR_MINIMAPA_SALA_ATUAL = (240, 240, 255)  # contorno da sala atual
+COR_MINIMAPA_SOLIDO = (90, 110, 140)
+COR_MINIMAPA_PLATAFORMA = (150, 190, 215)
+COR_MINIMAPA_PASSAGEM = (80, 220, 120)  # verde: portas, aberturas e buracos
+COR_MINIMAPA_PLAYER = (255, 30, 30)     # ponto vermelho do player
 
 # Inimigos (valores base)
 COR_INIMIGO = (220, 60, 60)  # inimigo de cor vermelha

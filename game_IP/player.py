@@ -15,7 +15,11 @@ class Player:
         self.pulo_antes = False
         self.w_antes = False
         
-    def update(self, dt, solidos, plataformas):
+    # limite_esq/limite_dir: até onde o player pode andar na horizontal.
+    # por padrão é a tela, mas a sala atual pode passar a sua própria largura.
+    # altura_mapa: altura da sala, usada para saber quando o player caiu para fora dela.
+    def update(self, dt, solidos, plataformas, limite_esq=0, limite_dir=LARGURA,
+               altura_mapa=ALTURA):
         # teclas
         teclas = pg.key.get_pressed() # identificar pressionamento de tecla e qual tecla foi apertada
         esq = teclas[pg.K_a] or teclas[pg.K_LEFT]
@@ -57,7 +61,7 @@ class Player:
         
         # movimento na coordenada x, e colisões em sólidos no eixo x
         self.pos.x += self.vel.x * dt
-        self.pos.x = max(0, min(self.pos.x, LARGURA - self.rect.width)) # evita que o retangulo saia do escopo da tela.
+        self.pos.x = max(limite_esq, min(self.pos.x, limite_dir - self.rect.width)) # evita que o retangulo saia do escopo da sala.
         self.rect.x = round(self.pos.x)
         for s in solidos:
             if self.rect.colliderect(s): # colliderect é uma função para identificar sobreposições entre formas na tela
@@ -93,7 +97,7 @@ class Player:
         self.no_chao = apoio is not None and self.vel.y >= 0
         self.na_plataforma = (apoio == "plataforma")
 
-        if self.rect.top > ALTURA + 200:
+        if self.rect.top > altura_mapa + 200:
             self.respawn()
         
         if self.no_chao:
