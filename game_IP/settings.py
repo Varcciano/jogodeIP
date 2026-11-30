@@ -37,7 +37,6 @@ VEL_DESCER = 75
 COR_TITULO = (230, 230, 255)
 COR_TEXTO = (150, 160, 180)
 COR_SELECIONADO = (255, 210, 80)
-
 # Colecionáveis
 TAM_COLETAVEL = 8          # tamanho (px) do quadradinho do item (moeda)
 COR_SUCATA = (255, 200, 60)  # cor amarela para a moeda
@@ -46,7 +45,7 @@ VALOR_SUCATA = 1           # quanto cada sucata (moeda) vale
 # HUD (interface)
 COR_HUD_TEXTO = (220, 235, 245)  # cor do texto (branco azulado)
 # tamanho da letra (o canvas é pequeno: 480x270)
-TAM_FONTE_HUD = 14
+TAM_FONTE_HUD = 18
 MARGEM_HUD = 6                   # distância (px) entre o HUD e a borda da tela
 
 # Minimapa (canto superior direito; segurar Tab expande)
