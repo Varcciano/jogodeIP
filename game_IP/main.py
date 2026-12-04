@@ -39,6 +39,9 @@ salas = {
     "direita_cima": SalaDireitaCima(),
     "direita_baixo": SalaDireitaBaixo(),
 }
+# minimapa montado a partir das salas (posições, plataformas e saídas reais)
+# (precisa ficar DEPOIS do dicionário "salas", porque recebe ele como argumento)
+minimapa = Minimapa(salas)
 # lado por onde o player entra na sala nova, dado o lado por onde saiu da antiga
 # (saiu pela esquerda -> entra pela direita; subiu pelo teto -> entra pelo chão)
 LADO_OPOSTO = {"esquerda": "direita", "direita": "esquerda",
@@ -48,7 +51,8 @@ levels = salas[sala_atual]  # sala onde o player está agora
 # superfície do tamanho da sala: o mundo é desenhado aqui e depois a câmera
 # recorta o pedaço visível para o canvas.
 mundo = pg.Surface((levels.largura, levels.altura))
-camera_x = 0  # posição da câmera dentro da sala (canto superior esquerdo da tela)
+# posição da câmera dentro da sala (canto superior esquerdo da tela)
+camera_x = 0
 camera_y = 0
 # cria um objeto da classe Player da pasta de player.py.
 player = Player(50, 150)
@@ -77,12 +81,13 @@ lista_textos = []   # textos flutuantes que estão na tela agora
 
 hud = HUD()  # cria o objeto HUD (a fonte é criada aqui dentro, uma vez só)
 
+
 # cria o texto flutuante em cima do item que foi pego.
 # se já tiver outro texto no mesmo lugar (ex: duas sucatas coladas),
 # o novo texto sobe até não bater mais em ninguém
 def criar_texto_flutuante(lista, item, fonte, largura_sala):
     novo_texto = TextoFlutuante(item.rect.centerx, item.rect.top - 8,
-                          item.mensagem, item.cor, fonte, largura_sala)
+                                item.mensagem, item.cor, fonte, largura_sala)
 
     bater_texto = True
     while bater_texto:
@@ -94,23 +99,15 @@ def criar_texto_flutuante(lista, item, fonte, largura_sala):
 
     lista.append(novo_texto)
 
-# minimapa montado a partir das salas (posições, plataformas e saídas reais)
-minimapa = Minimapa(salas)
-
 
 # sequencia lógica da run do jogo: eventos -> atualização das lógicas -> desenhamento -> disposição do que foi desenhado.
 while True:
 
     # dt é o delta time, extremamente importante: é o tempo que passou desde o último frame
-    dt = relogio.tick(FPS) / 1000
-
-    # sequencia lógica da run do jogo: eventos -> atualização das lógicas -> desenhamento -> disposição do que foi desenhado.
-
-    # dt é o delta time, extremamente importante: é o tempo que passou desde o último frame
-
-    # origin/criacao-de-inimigos-base
     # importante para calcular quantidade de px / s, seja velocidade ou até mesmo aceleração
     # o relogio.tick(FPS) basicamente faz uma sincronização do jogo com os frames por segundo. Ele da um valor em ms
+    # (ATENÇÃO: o tick só pode aparecer UMA vez por frame, senão o jogo fica lento)
+    dt = relogio.tick(FPS) / 1000
     # evita que o retangulo bugue para fora da tela ao minimizar a janela ou sair da tela.
     dt = min(dt, 1 / 30)
 
@@ -143,7 +140,8 @@ while True:
                 menu_pausa.indice = 0
 
         elif estado == "pausa":
-            if evento.type == pg.KEYDOWN and evento == pg.K_ESCAPE:
+            # CORRIGIDO: era "evento == pg.K_ESCAPE", o certo é "evento.key"
+            if evento.type == pg.KEYDOWN and evento.key == pg.K_ESCAPE:
                 estado = "jogando"
             acao = menu_pausa.processar_evento(evento)
             if acao == "Continuar Jogando":
@@ -152,8 +150,12 @@ while True:
                 pg.quit()
                 sys.exit()
 
-    # so atualiza os eventos do jogo enquanto o jogador estiver jogando de fato.
+    # --- ATUALIZAÇÃO ---
+    # so atualiza os eventos do jogo enquanto o jogador estiver jogando de fato
+    # (inimigos, sucatas e câmera também param quando a janela perde o foco)
     if not pausado and estado == "jogando":
+
+        # --- PLAYER ---
         limite_esq, limite_dir = levels.limites_x()
         player.update(dt, levels.solidos, levels.plataformas,
                       limite_esq, limite_dir, levels.altura)
@@ -164,7 +166,7 @@ while True:
             sala_atual = levels.saidas[lado]
             levels = salas[sala_atual]
             lista_sucatas = sucatas_por_sala[sala_atual]
-            lista_textos = [] # texto da sala antiga, ela não via para a nova
+            lista_textos = []  # texto da sala antiga não vai para a nova
             mundo = pg.Surface((levels.largura, levels.altura))
             lado_entrada = LADO_OPOSTO[lado]
             x, y = levels.posicao_entrada(
@@ -172,8 +174,7 @@ while True:
             player.spawn.update(x, y)  # respawn passa a ser a entrada da sala
             player.respawn()  # coloca o player na entrada, parado
 
-    # --- ATUALIZAÇÃO (só roda enquanto está jogando) ---
-    if estado == "jogando":
+        # --- INIMIGOS ---
         # gerenciador do ciclo de vida dos inimigos
         for inimigo in levels.inimigos[:]:
             inimigo.update(dt, levels.solidos, levels.plataformas,
@@ -190,7 +191,8 @@ while True:
                 sucata.coletar()  # diz que a sucata foi coletada
                 sucata_total += sucata.valor  # soma o valor da sucata ao contador
                 # cria a mensagem flutuante um pouco acima do item
-                criar_texto_flutuante(lista_textos, sucata, hud.fonte, levels.largura)
+                criar_texto_flutuante(
+                    lista_textos, sucata, hud.fonte, levels.largura)
 
         # lista nova das sucatas que ainda não foram coletadas
         nova_lista_sucatas = []
@@ -223,31 +225,35 @@ while True:
 
     if estado == "menu":
         menu.draw(canvas)
+
     elif estado == "jogando":
-        # tudo do mundo é desenhado na superfície da sala, em coordenadas da sala
+        # o jogo é desenhado UMA vez só: tudo do mundo vai para a superfície da sala,
+        # em coordenadas da sala
         mundo.fill(COR_FUNDO)
         levels.draw(mundo)  # criação do level na tela
         for sucata in lista_sucatas:  # desenha cada sucata que ainda não foi coletada
             sucata.draw(mundo)
         player.draw(mundo)  # criação do player na tela
-        for texto in lista_textos:   # texto por cima do player, ainda no mundo
+        for texto in lista_textos:  # texto por cima do player, ainda no mundo
             texto.draw(mundo)
         # a câmera recorta o pedaço visível da sala e cola no canvas
         canvas.blit(mundo, (-camera_x, -camera_y))
-        # minimapa no canto superior direito; segurando Tab ele expande.
-        # só muda o desenho: o jogo continua rodando e respondendo aos controles.
-        mapa_expandido = pg.key.get_pressed()[pg.K_TAB]
-        minimapa.draw(canvas, sala_atual, player.rect, mapa_expandido)
         # HUD por último, direto no canvas = fica fixo na tela, por cima de tudo
         hud.draw(canvas, sucata_total)
+        # minimapa no canto superior direito; segurando Tab ele expande.
+        mapa_expandido = pg.key.get_pressed()[pg.K_TAB]
+        minimapa.draw(canvas, sala_atual, player.rect, mapa_expandido)
+
     elif estado == "pausa":
         menu_pausa.draw(canvas)
-    pg.display.flip()  # dispõe na tela o que foi desenhado.
 
+    # --- DISPOSIÇÃO NA TELA ---
+    # escala o canvas para o tamanho da janela, mantendo a proporção
     jw, jh = janela.get_size()
     esc = max(1, min(jw // LARGURA, jh // ALTURA))
     w, h = LARGURA * esc, ALTURA * esc
     janela.fill((0, 0, 0))   # faixas pretas se sobrar espaço
     janela.blit(pg.transform.scale(canvas, (w, h)),
                 ((jw - w) // 2, (jh - h) // 2))
+    # o flip é o ÚLTIMO comando do loop, depois de copiar o canvas para a janela
     pg.display.flip()
