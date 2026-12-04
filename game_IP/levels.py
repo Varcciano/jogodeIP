@@ -2,7 +2,7 @@ import pygame as pg
 from settings import (LARGURA, ALTURA, COR_CHAO, COR_PLATAFORMA,
                       LARGURA_SALA_LATERAL, MARGEM_ENTRADA, ALTURA_CHAO,
                       ESPESSURA_PAREDE, ALTURA_PORTA)
-from inimigos import Patrulheiro
+from inimigos import Patrulheiro, Atirador
 
 P = ESPESSURA_PAREDE  # apelido curto, usado muito nos layouts abaixo
 
@@ -29,6 +29,7 @@ class Sala:
         # os inimigos ficam presos dentro da largura da sala (e não da tela)
         for inimigo in self.inimigos:
             inimigo.largura_mapa = self.largura
+            inimigo.altura_mapa = self.altura  # o laser do atirador usa a altura real da sala
 
     # limites horizontais do player nesta sala.
     # se o lado tem saída, o player pode passar da borda para atravessá-la.
@@ -67,7 +68,8 @@ class Sala:
             pg.draw.rect(tela, COR_PLATAFORMA, p)
         for inimigo in self.inimigos:
             inimigo.draw(tela)
-
+        for proj in self.projeteis_inimigos:
+            proj.draw(tela)
 
 # Sala inicial (central): do tamanho da tela, com saídas para os dois lados.
 class Level1(Sala):
@@ -130,7 +132,7 @@ class SalaEsquerda(Sala):
             ],
             inimigos=[  # longe das entradas e fora da torre
                 Patrulheiro(1050, chao - 30),  # no chão, entre o buraco e o obstáculo
-                Patrulheiro(1080, 370),  # na plataforma solta
+                Atirador(1120, 370),  # na plataforma solta
             ],
             saidas={"direita": "inicial", "cima": "esquerda_cima",
                     "baixo": "esquerda_baixo"},
@@ -163,7 +165,9 @@ class SalaEsquerdaCima(Sala):
                 pg.Rect(760, 205, 100, 8),
                 pg.Rect(120, 200, 100, 8),
             ],
-            inimigos=[],
+            inimigos=[
+                Atirador(650, 130, alcance=260)
+            ],
             saidas={"baixo": "esquerda"},
             entradas={"baixo": (400, chao - 35)},  # no chão, à direita do buraco
         )
@@ -239,6 +243,7 @@ class SalaDireita(Sala):
             inimigos=[  # longe das entradas e da subida
                 Patrulheiro(600, chao - 30),  # no chão, entre o buraco e o pilar
                 Patrulheiro(1100, chao - 30),  # no chão, entre o pilar e a parede
+                Atirador(1060, 171, cadencia=1.5),
             ],
             saidas={"esquerda": "inicial", "cima": "direita_cima",
                     "baixo": "direita_baixo"},
