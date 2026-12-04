@@ -52,8 +52,15 @@ VALOR_SUCATA = 1           # quanto cada sucata (moeda) vale
 # HUD (interface)
 COR_HUD_TEXTO = (220, 235, 245)  # cor do texto (branco azulado)
 # tamanho da letra (o canvas é pequeno: 480x270)
-TAM_FONTE_HUD = 18
+TAM_FONTE_HUD = 14
 MARGEM_HUD = 6                   # distância (px) entre o HUD e a borda da tela
+
+# Mensagens que aparecem ao coletar (o "+valor" é colocado na frente pelo código)
+MSG_SUCATA = "Coletou Sucata"
+
+# Texto flutuante (aparece ao coletar um item)
+TEMPO_TEXTO = 3   # quanto tempo (segundos) o texto fica na tela
+VEL_TEXTO = 40      # quão rápido ele sobe (px por segundo)
 
 # Minimapa (canto superior direito; segurar Tab expande)
 MINIMAPA_LARGURA = 84   # tamanho (px) da caixa compacta
