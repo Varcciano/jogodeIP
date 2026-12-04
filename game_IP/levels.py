@@ -29,6 +29,7 @@ class Sala:
         # os inimigos ficam presos dentro da largura da sala (e não da tela)
         for inimigo in self.inimigos:
             inimigo.largura_mapa = self.largura
+            inimigo.altura_mapa = self.altura  # o laser do atirador usa a altura real da sala
 
     # limites horizontais do player nesta sala.
     # se o lado tem saída, o player pode passar da borda para atravessá-la.
