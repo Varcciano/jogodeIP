@@ -35,6 +35,9 @@ COR_PLAYER_DASH = (190, 245, 255)
 # Inimigos (valores base)
 COR_INIMIGO = (220, 60, 60)  # inimigo de cor vermelha
 VEL_INIMIGO = 65  # velocidade do inimigo
+COR_ATIRADOR = (180, 70, 230)  # inimigo atirador de cor roxa
+COR_PROJETIL_INIMIGO = (255, 220, 60)  # projétil do inimigo de cor amarela
+VEL_PROJETIL_INIMIGO = 190
 
 # cor do menu do jogo
 COR_TITULO = (230, 230, 255)

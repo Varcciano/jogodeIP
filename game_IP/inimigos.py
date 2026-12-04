@@ -1,5 +1,6 @@
 import pygame as pg
-from settings import(GRAVIDADE, LARGURA, ALTURA, VEL_MAX_QUEDA, COR_INIMIGO, VEL_INIMIGO)
+import player
+from settings import(GRAVIDADE, LARGURA, ALTURA, VEL_MAX_QUEDA, COR_INIMIGO, VEL_INIMIGO, COR_ATIRADOR, COR_PROJETIL_INIMIGO, VEL_PROJETIL_INIMIGO)
 
 #classe base para inimigos, servirá como base para variações
 class Inimigo:
@@ -107,7 +108,7 @@ class Inimigo:
         if vetor.length() > 0:
             return vetor.normalize()
         else:
-            return pg.Vector2(0, 0)
+            return pg.Vector2(self.direcao, 0)
 
     #função para encarar alvo horizontalmente
     def olhar_para(self, alvo):
@@ -138,12 +139,40 @@ class Inimigo:
     def draw(self, tela):
         pg.draw.rect(tela, self.cor, self.rect)
 
-#==========================================================================================================================
-#----------------Primeira implementação concreta de Inimigo-------------------------------------------------
-#=========================================================================================================================
+#------------------------------------------------------------------------------------------------------------------------------------------
+
+#classe para projéteis disparados pelos inimigos.
+class ProjetilInimigo: 
+    def __init__(self, x, y, vx, vy, raio=3, cor=COR_PROJETIL_INIMIGO):
+        self.pos = pg.Vector2(x, y) #posição exata do projétil
+        self.vel = pg.Vector2(vx, vy) #velocidade do projétil
+        self.rect = pg.Rect(x - raio, y - raio, raio * 2, raio * 2) #caixa de colisão do projétil
+        self.cor = cor
+        self.ativo = True #booleano para saber se o projétil está ativo ou não
+
+    def update(self, dt, solidos, player, largura_mapa=LARGURA, altura_mapa=ALTURA):
+        self.pos += self.vel * dt #desloca posição real multiplicando pelos tempo do frame
+        self.rect.center = (round(self.pos.x), round(self.pos.y)) #sincroniza o centro da hitbox com a posição
+
+        if not (0 <= self.pos.x <= largura_mapa and 0 <= self.pos.y <= altura_mapa): #verifica se o projétil saiu da tela
+            self.ativo = False #marca para remoção, saiu da área visível
+            return #interrompe pra n checar sem necessidade
+
+        for s in solidos:
+            if self.rect.colliderect(s): #testa se o hitbox atingiu sólido
+                self.ativo = False
+                return
+        if self.rect.colliderect(player.rect): #testa se o hitbox atingiu o player
+            player.respawn() #jogador respawna pq ainda n tem vida
+            self.ativo = False #projétil some
+    
+    def draw(self, tela): #desenhar o projétil na tela, provisório até implementar sprites
+        pg.draw.rect(tela, self.cor, self.rect)
+
+#========================================================================================================================        
+#========================================================================================================================
 
 class Patrulheiro(Inimigo):
-
     def update(self, dt, solidos, plataformas, player, projeteis):
         if self.no_chao and not self.sensor_chao(solidos, plataformas): #se tá pisando no chão e tem chão à frente
             self.direcao *= -1 #inverte a direção do inimigo
@@ -160,3 +189,56 @@ class Patrulheiro(Inimigo):
         #no momento, faz o player respawnar caso colida, pois ainda não possui HP
         if self.rect.colliderect(player.rect):
             player.respawn()
+
+class Atirador(Inimigo): #inimigo atirador fixo(estilo torreta)
+    def __init__(
+        self, x, y, cadencia=2.0, alcance=135, vel_projetil=VEL_PROJETIL_INIMIGO, tempo_carga=0.4, cor=COR_ATIRADOR):
+
+        super().__init__(x, y, largura=20, altura=30, vida=2, cor=cor)
+        self.cadencia = cadencia #cooldown entre disparos
+        self.alcance = alcance
+        self.vel_projetil = vel_projetil
+        self.tempo_carga = tempo_carga
+
+        self.estado = 'aguardando' #estado inical do atirador
+        self.timer = 0.6 #delay pra evitar que atire logo no inicio
+        self.ponto_mira = None #onde a linha de mira vai apontar
+
+    #mecânicas feitas na classe inimigo
+    def update(self, dt, solidos, plataformas, player, projeteis):
+        self.aplicar_gravidade(dt)
+        self.mover_e_colidir(dt, solidos, plataformas, colidir_plataformas=False)
+        self.olhar_para(player)
+
+        if self.timer > 0: #desconta tempo no frame se o cronometro n zerou
+            self.timer -= dt
+
+        if self.estado == 'aguardando': #inimigo esperando cooldown acabar
+            if self.timer <= 0 and self.distancia_para(player) <= self.alcance: #verica se o tempo zerou e se o jogador tá no alcance
+                self.estado = 'mirando' #muda de estado para mirar
+                self.timer = self.tempo_carga #reseta o timer para o tempo de carga do tiro
+                self.ponto_mira = self.direcao_para(player) #define o centro do jogador como alvo da mira
+        elif self.estado == 'mirando': #inimigo mirando
+            self.ponto_mira = player.rect.center #atualiza o ponto de mira pra acompanhar o centro do player
+            if self.timer <= 0: #se o tempo de carga chega a zero
+                self.atirar(player, projeteis) #cria e lança o projétil
+                self.estado = 'aguardando' #volta para o estado de espera
+                self.timer = self.cadencia #reseta o timer para o cooldown do próximo tiro
+                self.ponto_mira = None #limpa o alvo
+
+        if self.rect.colliderect(player.rect): #se colidiu com o player, faz ele respawnar
+            player.respawn()
+
+    def atirar(self, player, projeteis): #método pra calcular trajetória do projétil
+        direcao_tiro = pg.Vector2(self.ponto_mira) if self.ponto_mira else pg.Vector2(self.direcao, 0)
+        vel = direcao_tiro * self.vel_projetil
+        projeteis.append(ProjetilInimigo(self.rect.centerx, self.rect.centery, vel.x, vel.y))
+
+    def draw(self, tela): #renderizar o inimigo e seus efeitos visuais
+        cor_atual = (255, 240, 120) if self.estado == 'mirando' else self.cor #amarelo claro se estiver prestes a mirar(efeito visual)
+        pg.draw.rect(tela, cor_atual, self.rect) #desenha o atirador
+
+        if self.estado == 'mirando' and self.ponto_mira: 
+            inicio = pg.Vector2(self.rect.center)
+            fim = inicio + self.ponto_mira * 28
+            pg.draw.line(tela, (255, 90, 90), inicio, fim, 2) #desenha a linha de mira

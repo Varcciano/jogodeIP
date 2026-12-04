@@ -141,6 +141,7 @@ while True:
         # --- TRANSIÇÃO ENTRE SALAS ---
         lado = levels.saida_cruzada(player.rect)
         if lado is not None:
+            levels.projeteis_inimigos.clear() #limpa tiros antigos da sala
             sala_atual = levels.saidas[lado]
             levels = salas[sala_atual]
             lista_sucatas = sucatas_por_sala[sala_atual]
@@ -160,7 +161,11 @@ while True:
             if not inimigo.vivo:
                 # remove inimigo morto da lista de inimigos
                 levels.inimigos.remove(inimigo)
-
+        # atualiza cada projétil do inimigo, e remove os que saíram da tela ou colidiram com o player
+        for proj in levels.projeteis_inimigos[:]:
+            proj.update(dt, levels.solidos, player, levels.largura, levels.altura)
+            if not proj.ativo:
+                levels.projeteis_inimigos.remove(proj)
         # --- COLETA DE SUCATA ---
         # Passa por cada sucata da lista, uma de cada vez.
         for sucata in lista_sucatas:
