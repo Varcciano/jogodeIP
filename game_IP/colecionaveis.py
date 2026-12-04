@@ -2,7 +2,8 @@ import pygame as pg
 from settings import TAM_COLETAVEL, COR_SUCATA, VALOR_SUCATA, MSG_SUCATA
 
 # Classe BASE: tudo que é colecionável tem em comum:
-# um retângulo (posição + tamanho), uma cor, se já foi pego e uma mensagem quando ele é coletado
+# um retângulo (posição + tamanho), uma cor e se já foi pego
+
 
 class Colecionavel:
 
@@ -13,7 +14,7 @@ class Colecionavel:
         self.rect = pg.Rect(x, y, TAM_COLETAVEL, TAM_COLETAVEL)
         # cor do quadrado
         self.cor = cor
-        self.mensagem = mensagem # É o texto  que aparece ao coletar um item.
+        self.mensagem = mensagem # "mensagem" é o texto que aparece quando o item é coletado.
         self.coletado = False  # quando virar True, o main.py remove o item
 
     # aciona quando o jogador encostar no item
