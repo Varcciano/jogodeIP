@@ -11,14 +11,6 @@ ALTURA = 270
 FPS = 60
 #
 
-# Mapa / salas
-LARGURA_SALA_LATERAL = LARGURA * 3  # salas de teste com 3 telas de largura
-ALTURA_CHAO = 20  # espessura do chão das salas
-MARGEM_ENTRADA = 16  # distância (px) da borda onde o player aparece ao entrar numa sala
-ESPESSURA_PAREDE = 16  # espessura das paredes e tetos das salas
-ALTURA_PORTA = 60  # altura da passagem nas paredes laterais com saída
-#
-
 # Cor do player e da tela de fundo.
 COR_FUNDO = (20, 25, 35)
 COR_PLAYER = (0, 200, 255)
@@ -32,6 +24,21 @@ VEL_PULO = -325
 VEL_MAX_QUEDA = 500
 TEMPO_DESCER = 0.2
 VEL_DESCER = 75
+
+# Mecânicas de movimentação do player.
+TEMPO_COYOTE = 0.1
+VEL_DASH = 180
+TEMPO_DASH = 0.4
+DASH_COOLDOWN = 0.37
+COR_PLAYER_DASH = (190, 245, 255)
+PULOS_NO_AR = 1
+VEL_PULO_DUPLO = -290
+TEMPO_INVENCIVEL_DASH = 0.2
+
+
+# Inimigos (valores base)
+COR_INIMIGO = (220, 60, 60)  # inimigo de cor vermelha
+VEL_INIMIGO = 65  # velocidade do inimigo
 
 # cor do menu do jogo
 COR_TITULO = (230, 230, 255)
@@ -61,6 +68,10 @@ COR_MINIMAPA_PLATAFORMA = (150, 190, 215)
 COR_MINIMAPA_PASSAGEM = (80, 220, 120)  # verde: portas, aberturas e buracos
 COR_MINIMAPA_PLAYER = (255, 30, 30)     # ponto vermelho do player
 
-# Inimigos (valores base)
-COR_INIMIGO = (220, 60, 60)  # inimigo de cor vermelha
-VEL_INIMIGO = 65  # velocidade do inimigo
+# Mapa / salas
+LARGURA_SALA_LATERAL = LARGURA * 3  # salas de teste com 3 telas de largura
+ALTURA_CHAO = 20  # espessura do chão das salas
+MARGEM_ENTRADA = 16  # distância (px) da borda onde o player aparece ao entrar numa sala
+ESPESSURA_PAREDE = 16  # espessura das paredes e tetos das salas
+ALTURA_PORTA = 60  # altura da passagem nas paredes laterais com saída
+#
