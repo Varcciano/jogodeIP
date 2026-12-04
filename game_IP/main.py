@@ -13,7 +13,7 @@ from levels import (Level1, SalaEsquerda, SalaDireita, SalaEsquerdaCima,
                     SalaEsquerdaBaixo, SalaDireitaCima, SalaDireitaBaixo)
 from menu import MenuPrincipal
 from colecionaveis import Sucata
-from hud import HUD
+from hud import HUD, TextoFlutuante
 from minimapa import Minimapa
 # ===================================================
 
@@ -73,7 +73,27 @@ sucatas_por_sala["inicial"] = lista_sucatas
 # (Por enquanto coloquei aqui no main.py pra não mexer no player.py no momento.)
 sucata_total = 0
 
+lista_textos = []   # textos flutuantes que estão na tela agora
+
 hud = HUD()  # cria o objeto HUD (a fonte é criada aqui dentro, uma vez só)
+
+# cria o texto flutuante em cima do item que foi pego.
+# se já tiver outro texto no mesmo lugar (ex: duas sucatas coladas),
+# o novo texto sobe até não bater mais em ninguém
+def criar_texto_flutuante(lista, item, fonte, largura_sala):
+    novo_texto = TextoFlutuante(item.rect.centerx, item.rect.top - 8,
+                          item.mensagem, item.cor, fonte, largura_sala)
+
+    bater_texto = True
+    while bater_texto:
+        bater_texto = False
+        for outro_texto in lista:
+            if novo_texto.retangulo().colliderect(outro_texto.retangulo()):
+                novo_texto.pos.y -= novo_texto.imagem.get_height()  # sobe uma linha
+                bater_texto = True  # confere de novo, pode ter batido em outro
+
+    lista.append(novo_texto)
+
 # minimapa montado a partir das salas (posições, plataformas e saídas reais)
 minimapa = Minimapa(salas)
 
@@ -144,6 +164,7 @@ while True:
             sala_atual = levels.saidas[lado]
             levels = salas[sala_atual]
             lista_sucatas = sucatas_por_sala[sala_atual]
+            lista_textos = [] # texto da sala antiga, ela não via para a nova
             mundo = pg.Surface((levels.largura, levels.altura))
             lado_entrada = LADO_OPOSTO[lado]
             x, y = levels.posicao_entrada(
@@ -168,6 +189,8 @@ while True:
             if player.rect.colliderect(sucata.rect):
                 sucata.coletar()  # diz que a sucata foi coletada
                 sucata_total += sucata.valor  # soma o valor da sucata ao contador
+                # cria a mensagem flutuante um pouco acima do item
+                criar_texto_flutuante(lista_textos, sucata, hud.fonte, levels.largura)
 
         # lista nova das sucatas que ainda não foram coletadas
         nova_lista_sucatas = []
@@ -176,6 +199,17 @@ while True:
                 nova_lista_sucatas.append(sucata)
         lista_sucatas = nova_lista_sucatas
         sucatas_por_sala[sala_atual] = lista_sucatas
+
+        # --- TEXTOS FLUTUANTES ---
+        for texto in lista_textos:
+            texto.update(dt)
+
+        # lista nova só com os textos que ainda não acabaram
+        nova_lista_textos = []
+        for texto in lista_textos:
+            if not texto.acabou:
+                nova_lista_textos.append(texto)
+        lista_textos = nova_lista_textos
 
         # --- CÂMERA ---
         # centraliza no player e para nas bordas da sala (sem mostrar fora do mapa)
@@ -196,6 +230,8 @@ while True:
         for sucata in lista_sucatas:  # desenha cada sucata que ainda não foi coletada
             sucata.draw(mundo)
         player.draw(mundo)  # criação do player na tela
+        for texto in lista_textos:   # texto por cima do player, ainda no mundo
+            texto.draw(mundo)
         # a câmera recorta o pedaço visível da sala e cola no canvas
         canvas.blit(mundo, (-camera_x, -camera_y))
         # minimapa no canto superior direito; segurando Tab ele expande.
